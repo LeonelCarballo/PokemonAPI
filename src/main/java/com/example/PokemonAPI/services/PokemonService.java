@@ -1,5 +1,6 @@
 package com.example.PokemonAPI.services;
 
+import com.example.PokemonAPI.exception.ResourceNotFoundException;
 import com.example.PokemonAPI.model.Pokemon;
 import com.example.PokemonAPI.repository.PokemonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +17,10 @@ public class PokemonService {
         return pokemonRepository.findAll();
     }
 
-    public Pokemon obtenerPorId(Long id){
-        return pokemonRepository.findById(id).orElse(null);
+    public Pokemon obtenerPorId(Long id) {
+        return pokemonRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro el Pokemon con el id buscado"));
     }
 
     public Pokemon crearPokemon(Pokemon pokemon){
@@ -34,7 +37,7 @@ public class PokemonService {
             pokemon.setDescripcion(pokemonActualizado.getDescripcion());
             pokemon.setImagenUrl(pokemonActualizado.getImagenUrl());
             return pokemonRepository.save(pokemon);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("No se encontro el Pokemon para editarlo"));
     }
 
     public Pokemon actualizarPokemonParcial(Long id, Pokemon pokemonParcial) {
@@ -48,10 +51,13 @@ public class PokemonService {
             if (pokemonParcial.getImagenUrl() != null) pokemon.setImagenUrl(pokemonParcial.getImagenUrl());
 
             return pokemonRepository.save(pokemon);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("No se encontro el Pokemon para editarlo"));
     }
 
-    public void eliminarPokemon(Long id){
+    public void eliminarPokemon(Long id) {
+        if (!pokemonRepository.existsById(id)) {
+            throw new ResourceNotFoundException("El Pokemon no se ha encontrado, no se puede eliminar");
+        }
         pokemonRepository.deleteById(id);
     }
 }
